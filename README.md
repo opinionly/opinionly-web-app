@@ -151,3 +151,18 @@ Sends a Teams pilot inquiry notification email via Resend.
 ## Multi-tenant proxy
 
 `teams.opinionly.io` is served by the same deployment. The middleware in `src/proxy.ts` rewrites requests from the `teams.*` host to the `/teams` route, with legal pages shared across both hosts.
+
+## Deployment
+
+The site is hosted on Vercel. Merging to `main` deploys to production, which serves `www.opinionly.io`, `opinionly.io` (redirects to `www`) and `teams.opinionly.io`. Other branches get preview deployments.
+
+Environment variables are set in the Vercel project settings:
+
+| Variable                    | Environments           | Purpose                                                              |
+| --------------------------- | ---------------------- | -------------------------------------------------------------------- |
+| `RESEND_API_KEY`            | Production and Preview | Sends the waitlist and pilot notifications                           |
+| `RESEND_FROM`               | Production and Preview | "From" address on those notifications                                |
+| `NOTIFY_EMAIL`              | Production and Preview | Inbox that receives them                                             |
+| `NEXT_PUBLIC_META_PIXEL_ID` | Production only        | Meta Pixel ID. Inlined at build time, so redeploy after changing it. |
+
+For local development, put the same variables in `.env.local`.
