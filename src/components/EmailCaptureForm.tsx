@@ -2,6 +2,8 @@
 
 import { useState, FormEvent } from "react";
 import { trackEvent, trackPixel } from "@/lib/analytics";
+import { postForm } from "@/lib/bot-check";
+import SpamTrap, { readSpamSignals } from "./SpamTrap";
 
 interface Props {
   id?: string;
@@ -40,14 +42,16 @@ export default function EmailCaptureForm({
       method: source,
     });
 
+    const signals = readSpamSignals(e.currentTarget);
+
     setStatus("submitting");
     setErrorMsg(null);
 
     try {
-      const res = await fetch("/api/waitlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: trimmed, source }),
+      const res = await postForm("/api/waitlist", {
+        email: trimmed,
+        source,
+        ...signals,
       });
 
       if (!res.ok) {
@@ -91,6 +95,7 @@ export default function EmailCaptureForm({
       >
         {status !== "success" ? (
           <>
+            <SpamTrap />
             <input
               type="email"
               value={email}

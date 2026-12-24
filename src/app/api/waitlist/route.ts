@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { getSpamReasons, SPAM_SUBJECT_PREFIX } from "@/lib/spam";
 
 export const runtime = "nodejs";
 
@@ -58,12 +59,16 @@ export async function POST(request: Request) {
     (typeof rawSource === "string" ? SOURCE_LABELS[rawSource] : undefined) ??
     DEFAULT_SOURCE_LABEL;
 
+  // Tags the email only. Suspicious submissions are still delivered.
+  const spamReasons = await getSpamReasons(body, email);
+
   const resend = new Resend(apiKey);
-  const subject = `[Opinionly] ${label}`;
+  const subject = `${spamReasons.length ? SPAM_SUBJECT_PREFIX : ""}[Opinionly] ${label}`;
   const html = `
     <h2>${escapeHtml(label)}</h2>
     <p><strong>Email:</strong> ${escapeHtml(email)}</p>
     <p style="color:#888;font-size:12px;">Sent from opinionly.io waitlist form.</p>
+    ${spamReasons.length ? `<p style="color:#888;font-size:12px;">Marked as likely spam: ${spamReasons.join("; ")}.</p>` : ""}
   `;
 
   try {
@@ -83,7 +88,7 @@ export async function POST(request: Request) {
       );
     }
 
-    console.log("waitlist: signup", { label });
+    console.log("waitlist: signup", { label, spamReasons });
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("waitlist: unexpected error", err);
