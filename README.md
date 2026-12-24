@@ -90,7 +90,7 @@ Returns a parsed legal document fetched from Firebase Storage.
 
 ### `POST /api/waitlist`
 
-Sends a waitlist signup notification email via Resend.
+Sends a waitlist signup notification email via Resend. Suspicious submissions are tagged, see [Spam tagging](#spam-tagging).
 
 #### Body
 
@@ -119,6 +119,12 @@ Sends a waitlist signup notification email via Resend.
 ### `POST /api/pilot`
 
 Sends a Teams pilot inquiry notification email via Resend.
+
+#### Spam tagging
+
+Both this route and `/api/waitlist` run `getSpamReasons` (`src/lib/spam.ts`). A suspicious submission is still delivered and the visitor still sees success, but the email subject starts with `[Likely spam]` and the body lists why. The signals are a hidden field (`trap`), time since page load (`elapsedMs`), Gmail addresses with 3 or more dots, and Vercel BotID.
+
+BotID only works on Vercel, and routes that use it must also be listed in `src/lib/bot-check.ts`. If a visitor's browser blocks or stalls the check, the form submits without it after at most 3 seconds. A request sent with `curl` is always tagged.
 
 #### Body
 

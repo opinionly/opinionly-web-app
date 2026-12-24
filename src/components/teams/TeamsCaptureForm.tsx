@@ -2,6 +2,8 @@
 
 import { useState, FormEvent } from "react";
 import { trackEvent, trackPixel } from "@/lib/analytics";
+import { postForm } from "@/lib/bot-check";
+import SpamTrap, { readSpamSignals } from "../SpamTrap";
 
 interface Props {
   id: string;
@@ -36,18 +38,17 @@ export default function TeamsCaptureForm({
       email_length: trimmedEmail.length,
     });
 
+    const signals = readSpamSignals(e.currentTarget);
+
     setStatus("submitting");
     setErrorMsg(null);
 
     try {
-      const res = await fetch("/api/pilot", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: trimmedEmail,
-          company: trimmedCompany,
-          formId: id,
-        }),
+      const res = await postForm("/api/pilot", {
+        email: trimmedEmail,
+        company: trimmedCompany,
+        formId: id,
+        ...signals,
       });
 
       if (!res.ok) {
@@ -81,6 +82,7 @@ export default function TeamsCaptureForm({
       >
         {status !== "success" ? (
           <>
+            <SpamTrap />
             <input
               type="text"
               name="company"
