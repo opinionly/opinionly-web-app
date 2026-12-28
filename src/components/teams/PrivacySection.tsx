@@ -1,7 +1,7 @@
 const commitments = [
   {
     title: "Aggregate only.",
-    body: "Nothing surfaces in your dashboard until enough people have contributed that no one can be identified by what they said. We're starting with a minimum of five per any visible metric, and we'll raise that with our pilot partners.",
+    body: "You see patterns, not individual replies.",
     icon: (
       <svg viewBox="0 0 20 20" fill="none">
         <circle cx="6" cy="10" r="2" fill="#7ab3ff" />
@@ -14,7 +14,7 @@ const commitments = [
   },
   {
     title: "No individual stories. Ever.",
-    body: "The honest replies people give each other inside the app stay inside the app. Your dashboard never quotes anyone, never reveals who answered, never lets you drill from a theme into a person. There is no escape hatch.",
+    body: "You never see who said what.",
     icon: (
       <svg viewBox="0 0 20 20" fill="none">
         <rect x="3" y="7" width="14" height="10" rx="2" stroke="#7ab3ff" strokeWidth="1.5" />
@@ -25,7 +25,7 @@ const commitments = [
   },
   {
     title: "The team owns their participation.",
-    body: "Premium features are default-on when the company pays, but every employee can opt out, change what's shared, or use Opinionly purely as a personal tool. Your dashboard reflects who's in. Never who's out.",
+    body: "Each employee decides whether to take part.",
     icon: (
       <svg viewBox="0 0 20 20" fill="none">
         <path
@@ -68,7 +68,7 @@ export default function PrivacySection() {
           </p>
         </div>
 
-        <div className="mb-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {commitments.map((c) => (
             <div
               key={c.title}
@@ -83,13 +83,6 @@ export default function PrivacySection() {
               <p className="text-sm leading-[1.55] text-white/62">{c.body}</p>
             </div>
           ))}
-        </div>
-
-        <div className="max-w-[640px] border-l-2 border-white/15 pl-4 text-[13px] leading-[1.6] text-white/45">
-          <strong className="font-semibold text-white/70">
-            Where we&apos;re honest:
-          </strong>{" "}
-          these are early commitments. We&apos;re working out the specific policies: minimum-N thresholds, opt-out flows, retention rules. We&apos;re doing that alongside our pilot partners, because the people whose trust matters most are the ones who&apos;ll be living with it. If this matters to you, that&apos;s a feature, not a bug.
         </div>
       </div>
     </section>
